@@ -24,9 +24,9 @@
 
 ## Windows 完整安装
 
-适用于 PowerShell 7.2 及以上、运行中的 Mihomo 和本机 HTTP 控制器。脚本按 UTF-8、两空格缩进的常规 YAML 块处理。目录下需要 `mihomo.exe` 和 `config.yaml`，配置中需要已有顶层 `hosts:`、`rule-providers:` 以及 `dns:` 下的 `nameserver-policy:`。启用内置 DNS 和 `use-hosts`，建议在 `redir-host` 模式使用。不会创建 TUN 或修改系统 DNS。
+适用于 PowerShell 7.2 及以上、Mihomo 和本机配置文件。脚本按 UTF-8、两空格缩进的常规 YAML 块处理。目录下需要 `mihomo.exe` 和 `config.yaml`，配置中需要已有顶层 `hosts:`、`rule-providers:` 以及 `dns:` 下的 `nameserver-policy:`。启用内置 DNS 和 `use-hosts`，建议在 `redir-host` 模式使用。不会创建 TUN 或修改系统 DNS。
 
-先下载仓库，检查脚本，从仓库根目录运行下面的命令。请按实际情况设置目录和控制器端口，若有认证可通过当前进程环境变量 `MIHOMO_SECRET` 提供。避免把认证信息放入计划任务参数。
+先下载仓库，检查脚本，从仓库根目录运行下面的命令。请按实际情况设置目录。可选的控制器热重载如有认证可通过当前进程环境变量 `MIHOMO_SECRET` 提供。避免把认证信息放入计划任务参数。
 
 ```powershell
 $dir = 'C:\Mihomo'
@@ -35,8 +35,10 @@ New-Item -ItemType Directory -Force "$dir\AppleCDN" | Out-Null
 Copy-Item .\Sync-AppleCDN.ps1 "$dir\AppleCDN\Sync-AppleCDN.ps1"
 Copy-Item .\apple-cdn.txt "$dir\rule_provider\apple-cdn.txt"
 .\Sync-AppleCDN.ps1 -HomeDir $dir -Mode Preview
-.\Sync-AppleCDN.ps1 -HomeDir $dir -Mode Install -ControllerPort 9090
+.\Sync-AppleCDN.ps1 -HomeDir $dir -Mode Install
 ```
+
+**默认只写入磁盘。** 首次安装后需要重启 Mihomo 一次。后续原生 provider 独立在线更新，hosts 的变更在下一次正常启动时生效。仅在确认内核能安全热重载时才给安装、同步或卸载命令加上 `-Reload -ControllerPort 9090`。Windows TUN 环境建议使用默认模式。
 
 日常用 Windows 任务计划程序，以运行用户的普通权限每小时执行一次下面的命令。使用经过检查的本地脚本绝对路径，保持控制器配置一致。
 
@@ -44,7 +46,7 @@ Copy-Item .\apple-cdn.txt "$dir\rule_provider\apple-cdn.txt"
 pwsh.exe -NoProfile -NonInteractive -File "C:\Mihomo\AppleCDN\Sync-AppleCDN.ps1" -HomeDir "C:\Mihomo" -Mode Sync
 ```
 
-脚本只读取本地缓存，不下载或执行远程脚本。订阅没有变化时不会写配置或重载。映射变化时会先检查源域名和目标域名，再运行 `mihomo -t`、备份配置并调用本机控制器重载。重载调用失败时尝试恢复备份。备份可能包含私有配置，请妥善保管。已经建立的连接可能继续复用原节点。
+脚本只读取本地缓存，不下载或执行远程脚本。订阅没有变化时不会写配置或重载。映射变化时会先检查源域名和目标域名，再运行 `mihomo -t`、备份配置并原子替换文件。可选的热重载调用失败时尝试恢复备份。备份可能包含私有配置，请妥善保管。已经建立的连接可能继续复用原节点。
 
 仅使用可信的订阅源。Mihomo 自行下载域名列表，脚本的白名单仅约束本地别名写入。新增白名单外的业务需要人工更新脚本。请勿在三个 `BEGIN AppleCDN` 与 `END AppleCDN` 标记区内手工添加其他条目。
 
@@ -53,7 +55,7 @@ pwsh.exe -NoProfile -NonInteractive -File "C:\Mihomo\AppleCDN\Sync-AppleCDN.ps1"
 先停用相应的计划任务，再执行以下命令。删除托管配置后，缓存和备份仍保留在本机。
 
 ```powershell
-.\Sync-AppleCDN.ps1 -HomeDir 'C:\Mihomo' -Mode Remove -ControllerPort 9090
+.\Sync-AppleCDN.ps1 -HomeDir 'C:\Mihomo' -Mode Remove
 ```
 
 ## 维护

@@ -3,7 +3,8 @@
 param(
     [Parameter(Mandatory)][string]$HomeDir,
     [ValidateSet('Preview','Install','Sync','Remove')][string]$Mode = 'Preview',
-    [ValidateRange(1,65535)][int]$ControllerPort = 9090
+    [ValidateRange(1,65535)][int]$ControllerPort = 9090,
+    [switch]$Reload
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
@@ -136,6 +137,10 @@ try {
         throw 'Config changed during validation'
     }
     [IO.File]::Replace($temp,$config,$backup)
+    if (!$Reload) {
+        Write-Output "AppleCDN $Mode staged for the next Mihomo start. Backup: $backup"
+        return
+    }
     try {
         Invoke-LocalReload
     } catch {

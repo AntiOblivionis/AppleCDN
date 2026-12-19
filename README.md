@@ -1,4 +1,4 @@
-# AppleCDN
+# AppleCDN 仅自用
 
 给 Mihomo 的 Apple 内容分发规则。适合希望在中国大陆优先使用阿里云 CDN，又不想固定节点 IP 的用户。
 

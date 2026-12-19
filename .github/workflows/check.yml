@@ -1,0 +1,26 @@
+name: Check Apple CDN provider
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "27 3 * * *"
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check provider and config merge
+        shell: pwsh
+        run: ./tests/Check.ps1
+      - name: Check current CDN aliases
+        if: github.event_name != 'pull_request'
+        run: python3 tests/check_dns.py

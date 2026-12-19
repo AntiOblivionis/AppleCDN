@@ -1,0 +1,15 @@
+# Merge the two entries into the matching sections. Run Sync-AppleCDN.ps1
+# for hosts mappings. The rule provider alone only selects a resolver.
+rule-providers:
+  apple_cdn_ali:
+    type: http
+    behavior: domain
+    format: text
+    interval: 43200
+    path: ./rule_provider/apple-cdn.txt
+    url: https://raw.githubusercontent.com/AntiOblivionis/AppleCDN/main/apple-cdn.txt
+
+dns:
+  nameserver-policy:
+    "rule-set:apple_cdn_ali":
+      - https://dns.alidns.com/dns-query

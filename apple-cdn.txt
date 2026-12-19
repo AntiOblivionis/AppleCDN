@@ -1,0 +1,35 @@
+# AppleCDN v1
+# Each group lists one CDN alias, then the Apple names that use it.
+# All non-comment lines are exact names for the Mihomo domain provider.
+
+# alias
+aod.itunes.apple.com.w.alikunlun.com
+aod.itunes.apple.com
+
+# alias
+iosapps.itunes.apple.com.m.alikunlun.net
+iosapps.itunes.apple.com
+
+# alias
+osxapps.itunes.apple.com.w.alikunlun.com
+osxapps.itunes.apple.com
+
+# alias
+updates.cdn-apple.com.w.kunlunca.com
+updates.cdn-apple.com
+
+# alias
+updates-http.cdn-apple.com.w.alikunlun.com
+updates-http.cdn-apple.com
+
+# alias
+swcdn.apple.com.w.alikunlun.com
+swcdn.apple.com
+
+# alias
+is1-ssl.mzstatic.com.w.alikunlun.com
+is1-ssl.mzstatic.com
+is2-ssl.mzstatic.com
+is3-ssl.mzstatic.com
+is4-ssl.mzstatic.com
+is5-ssl.mzstatic.com
